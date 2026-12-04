@@ -1,0 +1,6 @@
+{
+  "name": "NutriTrack",
+  "description": "A private daily food journal and macro tracker for your friend circle.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

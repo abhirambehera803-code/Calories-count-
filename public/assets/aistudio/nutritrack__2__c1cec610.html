@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NutriTrack — Daily Food Tracker</title>
+<style>
+:root{--bg:#f4f7f4;--card:#fff;--ink:#17251e;--muted:#718078;--green:#18794e;--lime:#dff4e7;--line:#e7eee9;--orange:#f4a340;--shadow:0 12px 35px rgba(24,55,38,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+.wrap{max-width:1100px;margin:auto;padding:28px 20px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-size:23px}.brand h1{font-size:21px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.date{font-size:13px;color:var(--muted);background:#fff;padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+h2{font-size:19px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.hero{background:linear-gradient(120deg,#145d3d,#21875b);color:white;border-radius:22px;padding:24px 26px;display:flex;justify-content:space-between;align-items:center;gap:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.hero .eyebrow{font-size:12px;opacity:.8;margin-bottom:8px}.hero h2{font-size:26px;margin:0 0 7px}.hero p{margin:0;color:#d8eee1;font-size:13px}.hero-icon{font-size:52px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin:10px 0 3px;letter-spacing:-.7px}.stat small{color:var(--muted);font-size:11px}.dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}.panel h3{font-size:16px;margin:0 0 6px}.panel .hint{font-size:12px;color:var(--muted);margin:0 0 16px}
+.entry{display:flex;gap:9px}.entry input{min-width:0;flex:1;border:1px solid #dce7df;border-radius:12px;padding:14px;font-size:14px;outline:none}.entry input:focus{border-color:var(--green);box-shadow:0 0 0 3px #18794e18}
+button{border:0;border-radius:12px;background:var(--green);color:white;padding:0 18px;font-weight:650;cursor:pointer;font-size:13px}button:hover{filter:brightness(.95)}button:disabled{opacity:.5;cursor:not-allowed}
+.examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.chip{background:#f1f7f3;color:#38634c;border:1px solid #e2eee6;border-radius:20px;padding:7px 10px;font-size:11px;cursor:pointer}
+.result{display:none;background:#f2faf5;border:1px solid #dcefe2;border-radius:14px;padding:14px;margin-top:15px}.result.show{display:block}.result-title{font-weight:700;font-size:14px;margin-bottom:10px}.nutrients{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nutrient{background:white;border-radius:10px;padding:10px}.nutrient b{display:block;font-size:17px}.nutrient span{font-size:10px;color:var(--muted)}
+.result-actions{display:flex;gap:8px;margin-top:12px}.result-actions button{padding:10px 14px}.secondary{background:white;color:var(--green);border:1px solid #cfe4d5}
+.log-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}.log-head h3{margin:0}.clear{background:transparent;color:#9a6250;padding:7px;font-size:11px}
+.meal{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);gap:12px}.meal:last-child{border-bottom:0}.meal-name{font-size:13px;font-weight:650}.meal-meta{font-size:11px;color:var(--muted);margin-top:4px}.meal-right{text-align:right;white-space:nowrap}.meal-right b{font-size:13px}.meal-right small{display:block;color:var(--muted);font-size:10px}.remove{background:transparent;color:#a0aaa4;padding:5px 7px;margin-left:5px}
+.empty{text-align:center;padding:28px 10px;color:var(--muted);font-size:12px}.empty span{font-size:30px;display:block;margin-bottom:8px}
+.note{margin-top:18px;font-size:11px;color:var(--muted);line-height:1.55}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1b3024;color:#fff;padding:11px 16px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(max-width:760px){.wrap{padding:18px 14px 35px}.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}.hero{padding:20px}.hero h2{font-size:22px}.hero-icon{font-size:40px}}
+@media(max-width:390px){.entry{flex-direction:column}.entry button{padding:13px}.stats{grid-template-columns:1fr}.stat{display:flex;justify-content:space-between;align-items:center}.stat strong{margin:0}.stat small{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">🥗</div><div><h1>NutriTrack</h1><p>Your simple daily food journal</p></div></div>
+ <div class="date" id="today"></div>
+</header>
+<section class="hero"><div><div class="eyebrow">YOUR DAILY OVERVIEW</div><h2>Eat well. Know your food.</h2><p>Track calories, protein and what you eat throughout the day.</p></div><div class="hero-icon">🍽️</div></section>
+<section class="stats">
+ <div class="stat"><div><div class="stat-top"><span><i class="dot"></i>Calories</span></div><strong id="calories">0</strong><small>kcal consumed today</small></div></div>
+ <div class="stat"><div><div class="stat-top"><span><i class="dot" style="background:#e5a13d"></i>Protein</span></div><strong id="protein">0 g</strong><small>protein consumed today</small></div></div>
+ <div class="stat"><div><div class="stat-top"><span><i class="dot" style="background:#6b9cdb"></i>Food entries</span></div><strong id="count">0</strong><small>items logged today</small></div></div>
+</section>
+<div class="layout">
+ <section class="panel">
+  <h3>➕ Add what you ate</h3><p class="hint">Type a food and quantity, for example “100g paneer” or “2 eggs”.</p>
+  <div class="entry"><input id="foodInput" placeholder="e.g. 100g paneer, 1 banana, 2 roti" autocomplete="off"><button id="addBtn">Calculate</button></div>
+  <div class="examples"><span class="chip" data-v="100g paneer">100g paneer</span><span class="chip" data-v="2 eggs">2 eggs</span><span class="chip" data-v="1 banana">1 banana</span><span class="chip" data-v="150g cooked rice">150g cooked rice</span></div>
+  <div class="result" id="result">
+   <div class="result-title" id="resultTitle"></div>
+   <div class="nutrients"><div class="nutrient"><b id="rCal">0</b><span>Calories (kcal)</span></div><div class="nutrient"><b id="rPro">0g</b><span>Protein</span></div><div class="nutrient"><b id="rCarb">0g</b><span>Carbs</span></div></div>
+   <div class="result-actions"><button id="logBtn">Add to today's log</button><button class="secondary" id="cancelBtn">Cancel</button></div>
+  </div>
+  <p class="note">Try common foods such as paneer, egg, milk, rice, roti, dal, chicken, banana, apple, oats, curd and almonds. You can enter grams (g), kilograms (kg), or item counts.</p>
+ </section>
+ <section class="panel">
+  <div class="log-head"><div><h3>Today's food log</h3><p class="hint" style="margin:4px 0 0">Your entries are saved on this device.</p></div><button class="clear" id="clearBtn">Clear day</button></div>
+  <div id="log"><div class="empty"><span>🥣</span>No food logged yet.<br>Add your first meal to get started.</div></div>
+ </section>
+</div>
+<p class="note">Nutrition values are estimates and can vary by brand, recipe, cooking method and portion size. This tool is for general food awareness, not medical advice. Your daily log stays in this browser on this device.</p>
+</div><div class="toast" id="toast"></div>
+<script>
+const foods = {
+ paneer:{name:"Paneer",unit:"g",cal:265,pro:18.3,carb:1.2},
+ egg:{name:"Egg",unit:"piece",cal:72,pro:6.3,carb:.4}, eggs:{name:"Egg",unit:"piece",cal:72,pro:6.3,carb:.4},
+ milk:{name:"Milk (whole)",unit:"ml",cal:.61,pro:.032,carb:.048},
+ rice:{name:"Cooked rice",unit:"g",cal:1.3,pro:.027,carb:.282},
+ "cooked rice":{name:"Cooked rice",unit:"g",cal:1.3,pro:.027,carb:.282},
+ roti:{name:"Roti",unit:"piece",cal:110,pro:3.5,carb:18}, chapati:{name:"Roti",unit:"piece",cal:110,pro:3.5,carb:18},
+ dal:{name:"Cooked dal",unit:"g",cal:1.16,pro:.09,carb:.2},
+ chicken:{name:"Chicken breast (cooked)",unit:"g",cal:1.65,pro:.31,carb:0},
+ banana:{name:"Banana",unit:"piece",cal:105,pro:1.3,carb:27},
+ apple:{name:"Apple",unit:"piece",cal:95,pro:.5,carb:25},
+ oats:{name:"Oats (dry)",unit:"g",cal:3.89,pro:.169,carb:.663},
+ curd:{name:"Plain curd",unit:"g",cal:.98,pro:.035,carb:.047},
+ yogurt:{name:"Plain yogurt",unit:"g",cal:.98,pro:.035,carb:.047},
+ almonds:{name:"Almonds",unit:"g",cal:5.79,pro:.212,carb:.216},
+ peanut:{name:"Peanuts",unit:"g",cal:5.67,pro:.258,carb:.161},
+ "peanut butter":{name:"Peanut butter",unit:"g",cal:5.88,pro:.25,carb:.2},
+ potato:{name:"Boiled potato",unit:"g",cal:.87,pro:.019,carb:.2},
+ "sweet potato":{name:"Sweet potato",unit:"g",cal:.86,pro:.016,carb:.2},
+ bread:{name:"Bread",unit:"slice",cal:79,pro:2.7,carb:14},
+ "brown bread":{name:"Brown bread",unit:"slice",cal:75,pro:3.5,carb:13},
+ orange:{name:"Orange",unit:"piece",cal:62,pro:1.2,carb:15},
+ "soya chunks":{name:"Soya chunks (dry)",unit:"g",cal:3.45,pro:.52,carb:.33},
+ fish:{name:"Fish (cooked)",unit:"g",cal:1.28,pro:.26,carb:0},
+ "whey protein":{name:"Whey protein",unit:"scoop",cal:120,pro:24,carb:3}
+};
+let pending=null;
+const $=id=>document.getElementById(id);
+const todayKey=()=>new Date().toLocaleDateString("en-CA");
+let day=todayKey();
+function getLog(){try{let d=JSON.parse(localStorage.getItem("nutritrack-log")||"{}");return d[day]||[]}catch(e){return []}}
+function saveLog(a){let d={};try{d=JSON.parse(localStorage.getItem("nutritrack-log")||"{}")}catch(e){}d[day]=a;localStorage.setItem("nutritrack-log",JSON.stringify(d))}
+function showToast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function parseFood(raw){
+ let s=raw.toLowerCase().trim().replace(/,/g,"");
+ const m=s.match(/^(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pcs?|pieces?|eggs?|slices?|scoops?)?\s+(.+)$/);
+ if(!m)return {error:"Please enter quantity first, like “100g paneer” or “2 eggs”."};
+ let qty=Number(m[1]),unit=(m[2]||"").toLowerCase(),name=m[3].trim();
+ if(unit==="kg"){qty*=1000;unit="g"} if(unit==="l"){qty*=1000;unit="ml"}
+ let key=name;
+ let f=foods[key];
+ if(!f){
+  const keys=Object.keys(foods).sort((a,b)=>b.length-a.length);
+  key=keys.find(k=>name===k||name.startsWith(k+" "))||null;
+  if(key)f=foods[key];
+ }
+ if(!f)return {error:`I don't have “${name}” in my food list yet. Try paneer, egg, milk, rice, roti, dal, chicken, banana, oats or curd.`};
+ let amount=qty;
+ if(f.unit==="g"||f.unit==="ml"){
+  if(unit==="piece"||unit==="pcs"||unit==="pc"||unit==="pieces"||unit==="egg"||unit==="eggs"||unit==="slice"||unit==="slices"||unit==="scoop"||unit==="scoops")return {error:`For ${f.name}, enter the quantity in ${f.unit}, for example “100${f.unit} ${name}”.`};
+  if(unit && unit!==f.unit)return {error:`Please use ${f.unit} for ${f.name}.`};
+ }else{
+  if(unit==="g"||unit==="kg"||unit==="ml"||unit==="l")return {error:`Please enter a count for ${f.name}, for example “2 ${name}”.`};
+ }
+ let factor=f.unit==="g"||f.unit==="ml"?amount:amount;
+ let item={name:f.name,qty,unit:f.unit,cal:Math.round(f.cal*factor),pro:+(f.pro*factor).toFixed(1),carb:+(f.carb*factor).toFixed(1),raw};
+ return {item};
+}
+function calculate(){
+ let r=parseFood($("foodInput").value);
+ if(r.error){showToast(r.error);$("result").classList.remove("show");pending=null;return}
+ pending=r.item;$("resultTitle").textContent=`${pending.qty}${pending.unit} ${pending.name}`;
+ $("rCal").textContent=pending.cal;$("rPro").textContent=pending.pro+"g";$("rCarb").textContent=pending.carb+"g";$("result").classList.add("show");
+}
+function render(){
+ const a=getLog();let c=a.reduce((s,x)=>s+x.cal,0),p=a.reduce((s,x)=>s+x.pro,0);
+ $("calories").textContent=c.toLocaleString();$("protein").textContent=p.toFixed(1)+" g";$("count").textContent=a.length;
+ if(!a.length){$("log").innerHTML='<div class="empty"><span>🥣</span>No food logged yet.<br>Add your first meal to get started.</div>';return}
+ $("log").innerHTML=a.map((x,i)=>`<div class="meal"><div><div class="meal-name">${escapeHtml(x.name)} <span style="font-weight:400;color:#829087">· ${x.qty}${x.unit}</span></div><div class="meal-meta">Protein ${x.pro}g · Carbs ${x.carb}g</div></div><div class="meal-right"><b>${x.cal} kcal</b><small><button class="remove" data-i="${i}" aria-label="Remove item">✕</button></small></div></div>`).join("");
+ document.querySelectorAll(".remove").forEach(b=>b.addEventListener("click",()=>{let a=getLog();a.splice(+b.dataset.i,1);saveLog(a);render()}));
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("addBtn").onclick=calculate;$("foodInput").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("foodInput").value=c.dataset.v;calculate()});
+$("logBtn").onclick=()=>{if(!pending)return;let a=getLog();a.push(pending);saveLog(a);pending=null;$("result").classList.remove("show");$("foodInput").value="";render();showToast("Added to today's food log")};
+$("cancelBtn").onclick=()=>{$("result").classList.remove("show");pending=null};
+$("clearBtn").onclick=()=>{if(confirm("Clear all food entries for today?")){saveLog([]);render();showToast("Today's log cleared")}};
+function updateDate(){$("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});let now=todayKey();if(now!==day){day=now;render()}}
+updateDate();render();
+</script>
+</body></html>
